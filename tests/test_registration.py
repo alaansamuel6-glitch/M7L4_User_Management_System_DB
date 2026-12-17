@@ -36,11 +36,25 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
 
-# Возможные варианты тестов:
-"""
-Тест добавления пользователя с существующим логином.
-Тест успешной аутентификации пользователя.
-Тест аутентификации несуществующего пользователя.
-Тест аутентификации пользователя с неправильным паролем.
-Тест отображения списка пользователей.
-"""
+def test_add_existing_user(setup_database):
+    """Тест добавления пользователя с существующим логином."""
+    result = add_user('testuser', 'other@example.com', 'password123')
+    assert result is False
+
+def test_authenticate_user_success(setup_database):
+    """Тест успешной аутентификации пользователя."""
+    assert authenticate_user('testuser', 'password123') is True
+
+def test_authenticate_user_not_found(setup_database):
+    """Тест аутентификации несуществующего пользователя."""
+    assert authenticate_user('unknownuser', 'password123') is False
+
+def test_authenticate_user_wrong_password(setup_database):
+    """Тест аутентификации пользователя с неправильным паролем."""
+    assert authenticate_user('testuser', 'wrongpassword') is False
+
+def test_display_users(setup_database, capsys):
+    """Тест отображения списка пользователей."""
+    display_users()
+    captured = capsys.readouterr()
+    assert 'testuser' in captured.out
